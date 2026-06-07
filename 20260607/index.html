@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A股要闻 · 最近交易日</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d28;
+    --card2: #232738;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #2d3348;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding: 32px 24px;
+    background: linear-gradient(135deg, #1a1d28 0%, #1e2438 100%);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header .sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .header .date-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .header .date-row span { background: var(--card2); padding: 4px 12px; border-radius: 20px; }
+
+  /* Section title */
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 24px 0 12px;
+    padding-left: 12px;
+    border-left: 3px solid var(--accent);
+  }
+
+  /* Market summary */
+  .mkts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .mkt-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .mkt-card .name { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .mkt-card .price { font-size: 20px; font-weight: 700; }
+  .mkt-card .pct { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .up { color: var(--red); }
+  .dn { color: var(--green); }
+  .flat { color: var(--muted); }
+
+  /* ETF table */
+  .etf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .etf-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .etf-item .tag {
+    background: var(--card2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .etf-item .chg { font-weight: 600; font-size: 14px; min-width: 60px; text-align: right; }
+
+  /* News */
+  .news-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  .news-card:hover { border-color: var(--accent); }
+  .news-card .meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .news-card .src {
+    background: var(--card2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .news-card .title {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .news-card .title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .news-card .title a:hover { color: var(--accent); }
+
+  .tag-hl { background: #1e3a5f; color: #60a5fa; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 40px;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    .mkts-grid { grid-template-columns: repeat(3, 1fr); }
+    .etf-grid { grid-template-columns: repeat(2, 1fr); }
+    .header h1 { font-size: 20px; }
+  }
+
+  /* category tags */
+  .cat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .cat-tag { font-size: 11px; padding: 2px 10px; border-radius: 12px; background: var(--card2); color: var(--muted); border: 1px solid var(--border); }
+  .cat-tag.hot { border-color: #ef4444; color: #ef4444; }
+  .cat-tag.tech { border-color: #3b82f6; color: #60a5fa; }
+  .cat-tag.def { border-color: #22c55e; color: #22c55e; }
+  .cat-tag.macro { border-color: #a855f7; color: #a855f7; }
+  .cat-tag.ev { border-color: #f59e0b; color: #f59e0b; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>📊 A股要闻速览</h1>
+    <div class="sub">最近一个交易日 · 2026年6月5日（周五）</div>
+    <div class="date-row">
+      <span>📅 数据更新：2026-06-07 18:42</span>
+      <span>📌 下周交易日：6月8日（周一）</span>
+    </div>
+  </div>
+
+  <!-- Market Summary -->
+  <div class="section-title">📈 主要指数</div>
+  <div class="mkts-grid">
+    <div class="mkt-card">
+      <div class="name">上证指数</div>
+      <div class="price dn">4,027.74</div>
+      <div class="pct dn">-0.74%</div>
+    </div>
+    <div class="mkt-card">
+      <div class="name">深证成指</div>
+      <div class="price dn">15,314.70</div>
+      <div class="pct dn">-2.21%</div>
+    </div>
+    <div class="mkt-card">
+      <div class="name">创业板指</div>
+      <div class="price dn">3,957.94</div>
+      <div class="pct dn">-3.20%</div>
+    </div>
+    <div class="mkt-card">
+      <div class="name">科创50</div>
+      <div class="price dn">1,668.33</div>
+      <div class="pct dn">-4.01%</div>
+    </div>
+    <div class="mkt-card">
+      <div class="name">沪深300</div>
+      <div class="price dn">4,816.92</div>
+      <div class="pct dn">-1.79%</div>
+    </div>
+  </div>
+
+  <!-- ETF Sector Performance -->
+  <div class="section-title">📊 行业ETF涨跌</div>
+  <div class="etf-grid">
+    <div class="etf-item"><span class="tag">机器人</span><span class="chg up">+3.01%</span></div>
+    <div class="etf-item"><span class="tag">银行</span><span class="chg up">+1.29%</span></div>
+    <div class="etf-item"><span class="tag">医药</span><span class="chg up">+0.62%</span></div>
+    <div class="etf-item"><span class="tag">酒</span><span class="chg flat">0.00%</span></div>
+    <div class="etf-item"><span class="tag">证券</span><span class="chg dn">-0.59%</span></div>
+    <div class="etf-item"><span class="tag">军工</span><span class="chg dn">-0.31%</span></div>
+    <div class="etf-item"><span class="tag">有色</span><span class="chg dn">-2.23%</span></div>
+    <div class="etf-item"><span class="tag">煤炭</span><span class="chg dn">-2.45%</span></div>
+    <div class="etf-item"><span class="tag">光伏</span><span class="chg dn">-2.44%</span></div>
+    <div class="etf-item"><span class="tag">新能源</span><span class="chg dn">-2.36%</span></div>
+    <div class="etf-item"><span class="tag">AI</span><span class="chg dn">-3.46%</span></div>
+    <div class="etf-item"><span class="tag">半导体</span><span class="chg dn">-4.65%</span></div>
+    <div class="etf-item"><span class="tag">芯片</span><span class="chg dn">-5.02%</span></div>
+  </div>
+
+  <!-- News Section -->
+  <div class="section-title">🔥 A股要闻</div>
+
+  <div class="news-card">
+    <div class="meta"><span class="src">东方财富研究中心</span><span>2026-06-07 18:00</span></div>
+    <div class="title"><a href="https://finance.eastmoney.com/a/202606073762681589.html" target="_blank">十大机构论市：如何看待美股黑色星期五？如何影响A股？</a></div>
+  </div>
+
+  <div class="news-card">
+    <div class="meta"><span class="src">财联社</span><span>2026-06-07 18:36</span></div>
+    <div class="title"><a href="https://finance.eastmoney.com/a/202606073762683154.html" target="_blank">中信证券：当前需要重视新能源、化工、有色、电力设备跌出的性价比</a></div>
+  </div>
+
+  <div class="news-card">
+    <div class="meta"><span class="src">财联社</span><span>2026-06-07 18:22</span></div>
+    <div class="title"><a href="https://finance.eastmoney.com/a/202606073762682446.html" target="_blank">中信证券：看好玻璃基载板产业链未来的发展及投资机会</a></div>
+  </div>
+
+  <div class="news-card">
+    <div class="meta"><span class="src">财联社</span><span>2026-06-07 18:15</span></div>
+    <div class="title"><a href="https://finance.eastmoney.com/a/202606073762682032.html" target="_blank">中信证券：接下来霍尔木兹海峡通航是A股非AI板块转机的临界点</a></div>
+  </div>
+
+  <div class="news-card">
+    <div class="meta"><span class="src">央视新闻</span><span>2026-06-07 18:01</span></div>
+    <div class="title"><a href="https://finance.eastmoney.com/a/202606073762681666.html" target="_blank">消息人士：美计划动用伊朗资产修复海湾盟友损失</a></div>
+  </div>
+
+  <div class="news-card">
+    <div class="meta"><span class="src">新华社</span><span>2026-06-07 18:30</span></div>
+    <div class="title"><a href="https://finance.eastmoney.com/a/202606073762682637.html" target="_blank">英媒披露伊朗收取的海峡通行费用大幅下降</a></div>
+  </div>
+
+  <!-- Key themes summary -->
+  <div class="section-title">📌 下周关注方向</div>
+  <div class="news-card" style="border-left:3px solid #ef4444;">
+    <div class="cat-tags">
+      <span class="cat-tag hot">风险</span>
+      <span class="cat-tag macro">地缘</span>
+    </div>
+    <div class="title" style="font-size:14px;color:var(--muted);">
+      1. <strong style="color:var(--text);">美股"黑色星期五"后续</strong> — 对A股开盘情绪面冲击<br>
+      2. <strong style="color:var(--text);">霍尔木兹海峡局势</strong> — 伊朗收费 / 美国动用伊朗资产 / 通行费下降，油气、航运、军工板块波动<br>
+      3. <strong style="color:var(--text);">科技线能否止跌</strong> — 科创50上周五跌-4.01%，半导体/芯片/AI集体重挫，关注周一修复力度
+    </div>
+  </div>
+  <div class="news-card" style="border-left:3px solid var(--accent);">
+    <div class="cat-tags">
+      <span class="cat-tag tech">科技</span>
+      <span class="cat-tag ev">机会</span>
+    </div>
+    <div class="title" style="font-size:14px;color:var(--muted);">
+      4. <strong style="color:var(--text);">玻璃基载板产业链</strong> — 中信看好的AI硬件新方向，先进封装/PCB/材料<br>
+      5. <strong style="color:var(--text);">新能源/化工/有色/电力设备</strong> — 中信认为跌出性价比，关注左侧布局<br>
+      6. <strong style="color:var(--text);">防御板块</strong> — 银行(+1.29%)、医药(+0.62%)、机器人(+3.01%) 上周五相对抗跌
+    </div>
+  </div>
+
+  <div class="footer">
+    数据来源：东方财富快讯 · 新浪财经 · 更新时间：2026-06-07 18:42 CST
+  </div>
+</div>
+</body>
+</html>
